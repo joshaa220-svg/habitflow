@@ -63,19 +63,43 @@ export function AddHabitForm({ userId, onAdd }: AddHabitFormProps) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-200 py-4 text-sm font-semibold text-indigo-500 transition hover:border-indigo-400 hover:bg-indigo-50"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-semibold transition"
+        style={{
+          border: '1.5px dashed var(--border)',
+          color: 'var(--indigo)',
+          background: 'transparent',
+        }}
+        aria-label="Añadir nuevo hábito"
       >
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
         </svg>
-        Nuevo hábito
+        Añadir hábito
       </button>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-4 shadow-sm border border-indigo-100">
-      <h3 className="mb-3 font-semibold text-gray-900">Nuevo hábito</h3>
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-2xl p-5"
+      style={{ background: 'var(--surface)', border: '1.5px solid var(--indigo)', boxShadow: '0 0 0 4px rgba(79,70,229,0.06)' }}
+      aria-label="Formulario nuevo hábito"
+    >
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>Nuevo hábito</h3>
+        <button
+          type="button"
+          onClick={() => { setOpen(false); setErrors({}) }}
+          aria-label="Cerrar formulario"
+          className="rounded-lg p-1"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
 
       <div className="space-y-3">
         <div>
@@ -83,32 +107,54 @@ export function AddHabitForm({ userId, onAdd }: AddHabitFormProps) {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Nombre del hábito (ej: Meditar 10 min)"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            placeholder="Nombre (ej: Meditar 10 min)"
+            className="w-full rounded-xl px-4 py-2.5 text-sm"
+            style={{
+              background: 'var(--bg)',
+              border: `1.5px solid ${errors.name ? '#DC2626' : 'var(--border)'}`,
+              color: 'var(--text-primary)',
+              outline: 'none',
+            }}
+            aria-label="Nombre del hábito"
+            aria-describedby={errors.name ? 'name-error' : undefined}
           />
-          {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+          {errors.name && <p id="name-error" className="mt-1 text-xs text-red-600" role="alert">{errors.name}</p>}
         </div>
 
         <input
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Descripción (opcional)"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          placeholder="Descripción opcional"
+          className="w-full rounded-xl px-4 py-2.5 text-sm"
+          style={{
+            background: 'var(--bg)',
+            border: '1.5px solid var(--border)',
+            color: 'var(--text-primary)',
+            outline: 'none',
+          }}
+          aria-label="Descripción del hábito (opcional)"
         />
-        {errors.description && <p className="mt-1 text-xs text-red-600">{errors.description}</p>}
 
-        <div className="flex gap-2">
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setColor(c)}
-              className={`h-7 w-7 rounded-full transition outline-2 outline-offset-2 ${color === c ? 'outline' : 'outline-none'}`}
-              style={{ backgroundColor: c, outlineColor: color === c ? c : 'transparent' }}
-              aria-label={`Color ${c}`}
-            />
-          ))}
+        <div>
+          <p className="mb-2 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Color</p>
+          <div className="flex gap-2" role="group" aria-label="Seleccionar color">
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setColor(c)}
+                className="h-7 w-7 rounded-full transition-transform hover:scale-110"
+                style={{
+                  backgroundColor: c,
+                  outline: color === c ? `2px solid ${c}` : '2px solid transparent',
+                  outlineOffset: '2px',
+                }}
+                aria-label={`Color ${c}`}
+                aria-pressed={color === c}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -116,14 +162,16 @@ export function AddHabitForm({ userId, onAdd }: AddHabitFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="flex-1 rounded-xl bg-indigo-600 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
+          style={{ background: 'var(--indigo)' }}
         >
-          {loading ? 'Guardando...' : 'Guardar'}
+          {loading ? 'Guardando...' : 'Guardar hábito'}
         </button>
         <button
           type="button"
           onClick={() => { setOpen(false); setErrors({}) }}
-          className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+          className="rounded-xl px-4 py-2.5 text-sm font-semibold transition"
+          style={{ border: '1.5px solid var(--border)', color: 'var(--text-primary)' }}
         >
           Cancelar
         </button>

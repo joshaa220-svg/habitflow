@@ -49,70 +49,118 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 to-purple-50 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-6 text-center">
-          <span className="text-4xl">🌱</span>
-          <h1 className="mt-2 text-2xl font-bold text-gray-900">Iniciar sesión</h1>
-          <p className="text-sm text-gray-500">Bienvenido de vuelta a HabitFlow</p>
+    <main className="flex min-h-screen" style={{ background: 'var(--bg)' }}>
+      {/* Left panel */}
+      <div
+        className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12"
+        style={{ background: 'var(--indigo)', color: 'white' }}
+      >
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2C5.5 2 3 4 3 7c0 2 1 3.5 2.5 4.5L8 14l2.5-2.5C12 10.5 13 9 13 7c0-3-2.5-5-5-5z" fill="white"/>
+            </svg>
+          </div>
+          <span className="font-bold text-white">HabitFlow</span>
         </div>
+        <div>
+          <p className="text-4xl font-bold leading-tight mb-4">
+            &ldquo;La disciplina es el puente entre las metas y los logros.&rdquo;
+          </p>
+          <p className="text-white/60 text-sm">— Jim Rohn</p>
+        </div>
+        <div className="flex gap-2">
+          {[1,2,3].map(i => <div key={i} className={`h-1.5 rounded-full ${i === 1 ? 'w-6 bg-white' : 'w-2 bg-white/30'}`}/>)}
+        </div>
+      </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="tu@email.com"
-            />
-            {errors.email && (
-              <p className="mt-1 text-xs text-red-600">{errors.email}</p>
-            )}
+      {/* Right panel */}
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
+              Bienvenido de vuelta
+            </h1>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+              Continúa construyendo tus hábitos
+            </p>
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-              Contraseña
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              placeholder="••••••••"
-            />
-            {errors.password && (
-              <p className="mt-1 text-xs text-red-600">{errors.password}</p>
-            )}
-          </div>
-
-          {serverError && (
-            <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-              {serverError}
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div>
+              <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl px-4 py-3 text-sm transition"
+                style={{
+                  background: 'var(--surface)',
+                  border: `1.5px solid ${errors.email ? '#DC2626' : 'var(--border)'}`,
+                  color: 'var(--text-primary)',
+                  outline: 'none',
+                }}
+                placeholder="tu@email.com"
+                aria-describedby={errors.email ? 'email-error' : undefined}
+              />
+              {errors.email && (
+                <p id="email-error" className="mt-1 text-xs text-red-600" role="alert">{errors.email}</p>
+              )}
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 py-2.5 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
-          >
-            {loading ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
+            <div>
+              <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                Contraseña
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl px-4 py-3 text-sm transition"
+                style={{
+                  background: 'var(--surface)',
+                  border: `1.5px solid ${errors.password ? '#DC2626' : 'var(--border)'}`,
+                  color: 'var(--text-primary)',
+                  outline: 'none',
+                }}
+                placeholder="••••••••"
+                aria-describedby={errors.password ? 'password-error' : undefined}
+              />
+              {errors.password && (
+                <p id="password-error" className="mt-1 text-xs text-red-600" role="alert">{errors.password}</p>
+              )}
+            </div>
 
-        <p className="mt-4 text-center text-sm text-gray-500">
-          ¿No tienes cuenta?{' '}
-          <Link href="/register" className="font-medium text-indigo-600 hover:underline">
-            Regístrate gratis
-          </Link>
-        </p>
+            {serverError && (
+              <div className="rounded-xl p-3 text-sm flex items-start gap-2" style={{ background: '#FEF2F2', color: '#DC2626' }} role="alert">
+                <svg className="h-4 w-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {serverError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl py-3 text-sm font-semibold text-white transition disabled:opacity-60"
+              style={{ background: 'var(--indigo)', boxShadow: '0 2px 12px rgba(79,70,229,0.3)' }}
+            >
+              {loading ? 'Verificando...' : 'Iniciar sesión'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+            ¿No tienes cuenta?{' '}
+            <Link href="/register" className="font-semibold hover:underline" style={{ color: 'var(--indigo)' }}>
+              Regístrate gratis
+            </Link>
+          </p>
+        </div>
       </div>
     </main>
   )
