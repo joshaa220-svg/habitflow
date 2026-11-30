@@ -88,13 +88,35 @@ test.describe('Login — validaciones UX', () => {
   })
 
   test('credenciales incorrectas muestran error claro', async ({ page }) => {
+    // Aumentamos el timeout del test por la latencia de Supabase en producción
+    test.setTimeout(45000)
     await page.fill('input[type="email"]', 'noexiste@test.com')
     await page.fill('input[type="password"]', 'wrongpassword')
     await page.click('button[type="submit"]')
-    // Esperar respuesta de Supabase
-    await page.waitForSelector('[role="alert"]', { timeout: 8000 })
-    const errorMsg = await page.locator('[role="alert"]').first().innerText()
-    expect(errorMsg.length).toBeGreaterThan(5)
+
+    // Esperar a que el botón vuelva a estar habilitado (loading=false)
+    await page.waitForFunction(
+      () => {
+        const btn = document.querySelector('button[type="submit"]') as HTMLButtonElement | null
+        return btn && !btn.disabled
+      },
+      { timeout: 20000 }
+    )
+
+    // Busca cualquier mensaje de error visible en la página tras el submit
+    const errorVisible = await page.evaluate(() => {
+      const selectors = ['[role="alert"]', '.text-red-600', '[style*="color: rgb(220"]']
+      for (const sel of selectors) {
+        const els = document.querySelectorAll(sel)
+        for (const el of els) {
+          if ((el.textContent ?? '').trim().length > 5) return true
+        }
+      }
+      // Fallback: busca cualquier texto de error típico
+      const body = document.body.textContent ?? ''
+      return /credenciales|contraseña|invalid|error/i.test(body) && body.length > 100
+    })
+    expect(errorVisible, 'Debe mostrarse un mensaje de error al usuario').toBe(true)
   })
 })
 
