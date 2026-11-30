@@ -36,13 +36,22 @@ Eres el **agente de desarrollo** de HabitFlow. Recibes tareas del Orquestador y 
 
 ## Checklist Antes de Entregar a Testing
 
+### Código
 - [ ] `npm run build` completa sin errores
 - [ ] `npm run lint` sin warnings ni errores
 - [ ] No hay `console.log` de debug en el código
-- [ ] Todas las variables de entorno están documentadas en `.env.example`
 - [ ] Los tipos están bien definidos (sin `any`)
 - [ ] Los componentes tienen manejo de estados de carga y error
 - [ ] RLS habilitado en las tablas de Supabase modificadas
+
+### Documentación (obligatorio para cada feature nueva)
+- [ ] `agents/TASK_LOG.md` actualizado con la tarea y su estado
+- [ ] Funciones públicas de `src/lib/` tienen JSDoc (`@param`, `@returns`)
+- [ ] Si hay cambio de esquema SQL → `agents/supabase-setup.sql` actualizado
+- [ ] Toda variable de entorno nueva añadida a `.env.example` con comentario
+- [ ] `README.md` tiene sección de la nueva feature con pasos para probarla manualmente
+
+> Testing verifica la documentación. Sin documentación completa → FAIL automático.
 
 ## Flujo de Corrección
 

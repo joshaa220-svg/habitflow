@@ -80,3 +80,67 @@ Iteración actual: X/3
 
 ## Política de Escalado
 - Después de **3 iteraciones** con el mismo fallo, escalar al Orquestador con un reporte detallado de por qué Develop no ha podido resolverlo.
+
+---
+
+## 4. Documentación Obligatoria (para cada nueva funcionalidad)
+
+> **Regla**: Ninguna funcionalidad nueva puede pasar Testing sin que su documentación esté actualizada. La documentación es parte del criterio de PASS.
+
+### 4.1 Qué debe documentar Develop por cada feature
+
+| Artifact              | Ubicación                            | Contenido mínimo                                                  |
+|-----------------------|--------------------------------------|-------------------------------------------------------------------|
+| Entrada en TASK_LOG   | `agents/TASK_LOG.md`                 | ID, descripción, estado, iteraciones, fallos resueltos            |
+| Bloque JSDoc          | Funciones en `src/lib/`              | `@param`, `@returns`, descripción de un párrafo                   |
+| SQL de migración      | `agents/supabase-setup.sql`          | Si hay cambio de esquema, añadir el ALTER/CREATE correspondiente  |
+| Variables de entorno  | `.env.example`                       | Toda variable nueva, con comentario de para qué sirve             |
+| Sección en README     | `README.md`                          | Descripción de la feature, cómo probarla manualmente              |
+
+### 4.2 Checklist de documentación (Testing verifica esto)
+
+- [ ] `TASK_LOG.md` tiene la tarea con estado actualizado.
+- [ ] Las funciones públicas de `src/lib/` tienen JSDoc.
+- [ ] Si se añadió tabla/columna: `supabase-setup.sql` está actualizado.
+- [ ] `.env.example` refleja todas las variables de entorno usadas.
+- [ ] `README.md` tiene sección de la nueva feature con pasos para probarla.
+
+### 4.3 Validación de Capacidades de la App
+
+Testing debe ejecutar el siguiente checklist completo en cada revisión:
+
+#### Auth
+- [ ] Registro con email/password crea usuario en Supabase Auth
+- [ ] Login redirige al dashboard; credenciales incorrectas muestran error
+- [ ] Logout borra sesión y redirige a `/login`
+- [ ] Rutas `/dashboard/*` redirigen a `/login` sin sesión activa
+
+#### Hábitos (CRUD)
+- [ ] Crear hábito: aparece en la lista sin recargar la página
+- [ ] Nombre vacío muestra error de validación (Zod)
+- [ ] Nombre > 50 caracteres muestra error de validación
+- [ ] Eliminar hábito: pide confirmación y desaparece de la lista
+- [ ] Los hábitos de un usuario no son visibles para otro (RLS)
+
+#### Tracking diario
+- [ ] Marcar hábito hoy: checkbox se activa visualmente
+- [ ] Desmarcar hábito hoy: checkbox se desactiva
+- [ ] El estado persiste al recargar la página
+
+#### Streaks y estadísticas
+- [ ] Racha muestra días consecutivos correctos
+- [ ] "Hoy" en StatsBar suma solo los completados del día actual
+- [ ] "Esta semana" muestra porcentaje correcto (completados / 7 días)
+- [ ] "Mejor racha" es el máximo entre todos los hábitos
+
+#### UX / Accesibilidad
+- [ ] Todos los botones tienen `aria-label` o texto visible
+- [ ] Los formularios son usables desde teclado (Tab, Enter)
+- [ ] La app carga correctamente en viewport 320px
+- [ ] Los estados de carga (`loading`) son visibles durante operaciones async
+
+#### Seguridad
+- [ ] No hay secrets en el repositorio (`.env.local` está en `.gitignore`)
+- [ ] `NEXT_PUBLIC_*` solo contiene claves públicas (anon key, project URL)
+- [ ] RLS habilitado en `habits` y `habit_logs`
+- [ ] Inputs validados con Zod antes de llegar a Supabase
